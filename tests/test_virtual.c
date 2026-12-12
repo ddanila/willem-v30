@@ -225,10 +225,11 @@ int main()
         return 1;
     }
     for (address = 0; address < RF5_SIZE; address++) {
+        wl_u8 expected = pattern(address);
         actual = wl_read_byte(&wl, address);
-        if (actual != pattern(address)) {
-            fprintf(stderr, "2716 mismatch at %04x: got %02x expected %02x\n",
-                    address, actual, pattern(address));
+        if (actual != expected || v.address != address) {
+            fprintf(stderr, "2716 read at %04x: latched %04x, got %02x expected %02x\n",
+                    address, v.address, actual, expected);
             return 1;
         }
     }
@@ -250,9 +251,11 @@ int main()
     if (!(v.control & WL_CTL_VCC) ||
         (v.control & (WL_CTL_WE | WL_CTL_VPP))) return 1;
     for (address = 0; address < 4096U; address++) {
+        wl_u8 expected = (wl_u8)(pattern(address) ^ (address >> 11));
         actual = wl_read_byte(&wl, address);
-        if (actual != (wl_u8)(pattern(address) ^ (address >> 11))) {
-            fprintf(stderr, "2732 mismatch at %04x\n", address);
+        if (actual != expected || v.address != address) {
+            fprintf(stderr, "2732 read at %04x: latched %04x, got %02x expected %02x\n",
+                    address, v.address, actual, expected);
             return 1;
         }
     }
@@ -265,10 +268,11 @@ int main()
     wl_init(&wl, &io);
     wl_begin_2764_read(&wl);
     for (address = 0; address < ROM_SIZE; address++) {
+        wl_u8 expected = pattern(address);
         actual = wl_read_byte(&wl, address);
-        if (actual != pattern(address)) {
-            fprintf(stderr, "mismatch at %04x: got %02x expected %02x\n",
-                    address, actual, pattern(address));
+        if (actual != expected || v.address != address) {
+            fprintf(stderr, "2764 read at %04x: latched %04x, got %02x expected %02x\n",
+                    address, v.address, actual, expected);
             return 1;
         }
     }
@@ -378,10 +382,11 @@ int main()
     v.status_reads = 0;
     wl_begin_28c64_read(&wl);
     for (address = 0; address < ROM_SIZE; address++) {
+        wl_u8 expected = pattern(address);
         actual = wl_read_byte(&wl, address);
-        if (actual != pattern(address)) {
-            fprintf(stderr, "28C64 mismatch at %04x: got %02x expected %02x\n",
-                    address, actual, pattern(address));
+        if (actual != expected || v.address != address) {
+            fprintf(stderr, "28C64 read at %04x: latched %04x, got %02x expected %02x\n",
+                    address, v.address, actual, expected);
             return 1;
         }
     }
